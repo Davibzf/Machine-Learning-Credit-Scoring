@@ -50,178 +50,21 @@ O **ML-CS (Machine Learning Credit Scoring)** é um projeto de **Machine Learnin
 
 ---
 
-## 🔁 Pipeline do Projeto
+## Pipeline reproduzível
 
-```
-📦 Aquisição dos Dados (tabelatreinamento.csv)
-    ↓
-🔍 Análise Exploratória (info(), display())
-    ↓
-🧹 Pré-processamento (LabelEncoder para variáveis categóricas)
-    ↓
-✂️ Divisão Treino/Teste (70% treino, 30% teste)
-    ↓
-🤖 Modelagem (RandomForestClassifier)
-    ↓
-📊 Avaliação (accuracy_score: 82.27%)
-    ↓
-📈 Interpretação (feature_importances_)
-    ↓
-🚀 Aplicação em Novos Clientes (tabeladenovosclientes.csv)
-```
+- Separação por cliente entre treino e teste para evitar vazamento entre registros do mesmo cliente.
+- Pré-processamento aprendido apenas no treino, com imputação e codificação one-hot de categorias desconhecidas.
+- Random Forest com semente fixa, pesos de classe e paralelização.
+- Acurácia, acurácia balanceada e relatório por classe calculados a cada execução. As métricas históricas da V1 não são comparáveis diretamente ao novo protocolo.
 
----
+## Como executar
 
-## 📈 Resultados
-
-### ✅ Acurácia do Modelo
-
-| Modelo | Acurácia |
-|--------|----------|
-| **Random Forest** | **82.27%** |
-
-### 🔑 Variáveis Mais Relevantes
-
-| Variável | Importância |
-|----------|-------------|
-| **divida_total** | 11.75% |
-| **mix_credito** | 8.44% |
-| **juros_emprestimo** | 8.08% |
-| **idade_historico_credito** | 7.53% |
-| **dias_atraso** | 6.50% |
-
-> 💡 **Insight:** Dívida total e mix de crédito são os fatores mais determinantes para o score de crédito
-
----
-
-## 🛠 Tecnologias Utilizadas
-
-| Tecnologia | Versão | Função |
-|------------|--------|--------|
-| **Python** | 3.11.4 | Linguagem base |
-| **Pandas** | 2.0.3 | Manipulação e análise de dados |
-| **Scikit-learn** | 1.3.0 | Modelagem e pré-processamento |
-| **Jupyter Notebook** | - | Ambiente de desenvolvimento |
-
-### Bibliotecas Principais
-```python
-import pandas as pd
-from sklearn.preprocessing import LabelEncoder
-from sklearn.model_selection import train_test_split
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import accuracy_score
-```
-
----
-
-## 🚀 Como Executar
-
-### Pré-requisitos
 ```bash
-pip install pandas scikit-learn jupyter
+git clone https://github.com/Davibzf/Machine-Learning-Credit-Scoring.git
+cd Machine-Learning-Credit-Scoring
+pip install -r requirements.txt
+jupyter notebook ML-CS.ipynb
 ```
-
-### Passo a Passo
-
-1. **Clone o repositório**
-```bash
-git clone https://github.com/seu-usuario/ml-credit-scoring.git
-cd ml-credit-scoring
-```
-
-2. **Execute o Jupyter Notebook**
-```bash
-jupyter notebook "ML-CS.ipynb"
-```
-
-3. **Estrutura de Arquivos Necessária**
-```
-📁 projeto/
-├── ML-CS.ipynb
-├── tabelatreinamento.csv (dados de treino)
-└── tabeladenovosclientes.csv (novos clientes para previsão)
-```
-
----
-
-## 📊 Estrutura do Código
-
-### 1️⃣ Importação e Carregamento
-```python
-import pandas as pd
-tabela = pd.read_csv('tabelatreinamento.csv')
-```
-
-### 2️⃣ Análise Inicial
-```python
-display(tabela)
-display(tabela.info())  # Verificação de tipos e estrutura
-```
-
-### 3️⃣ Codificação de Variáveis Categóricas
-```python
-from sklearn.preprocessing import LabelEncoder
-
-codificador_profissao = LabelEncoder()
-tabela["profissao"] = codificador_profissao.fit_transform(tabela["profissao"])
-
-codificador_credito = LabelEncoder()
-tabela["mix_credito"] = codificador_credito.fit_transform(tabela["mix_credito"])
-
-codificador_pagamento = LabelEncoder()
-tabela["comportamento_pagamento"] = codificador_pagamento.fit_transform(tabela["comportamento_pagamento"])
-```
-
-### 4️⃣ Preparação dos Dados
-```python
-y = tabela['score_credito']  # target
-x = tabela.drop(columns=['score_credito', 'id_cliente'])  # features
-
-x_treino, x_teste, y_treino, y_teste = train_test_split(
-    x, y, test_size=0.3, random_state=1
-)
-```
-
-### 5️⃣ Treinamento do Modelo
-```python
-from sklearn.ensemble import RandomForestClassifier
-modelo_arvore = RandomForestClassifier()
-modelo_arvore.fit(x_treino, y_treino)
-```
-
-### 6️⃣ Avaliação
-```python
-from sklearn.metrics import accuracy_score
-previsoes = modelo_arvore.predict(x_teste)
-acuracia = accuracy_score(y_teste, previsoes)
-print(f"{acuracia*100:.2f}%")  # 82.27%
-```
-
-### 7️⃣ Importância das Features
-```python
-colunas = list(x_teste)
-importancias = pd.DataFrame(
-    index=colunas, 
-    data=modelo_arvore.feature_importances_ * 100
-)
-print(importancias)
-```
-
-### 8️⃣ Previsão em Novos Dados
-```python
-tabelanova = pd.read_csv('tabeladenovosclientes.csv')
-
-# Aplicar mesma codificação
-tabelanova["profissao"] = codificador_profissao.fit_transform(tabelanova["profissao"])
-tabelanova["mix_credito"] = codificador_credito.fit_transform(tabelanova["mix_credito"])
-tabelanova["comportamento_pagamento"] = codificador_pagamento.fit_transform(tabelanova["comportamento_pagamento"])
-
-tabelanova = tabelanova.drop(columns=['id_cliente'])
-previsoes = modelo_arvore.predict(tabelanova)
-print(previsoes)
-```
-
----
 
 ## 📈 Análise das Variáveis
 
@@ -257,10 +100,10 @@ print(previsoes)
 
 ### Limitações Técnicas
 - ✅ Modelo treinado com dados públicos (não reflete cenário real completo)
-- ✅ Sem tratamento para desbalanceamento de classes
+- Pesos de classe aplicados; não houve validação independente
 - ✅ Hiperparâmetros não otimizados (Random Forest padrão)
-- ✅ Sem validação cruzada
-- ✅ LabelEncoder aplicado separadamente para novos dados (pode causar inconsistências)
+- Sem validação cruzada
+- Pipeline único reutilizado nos novos dados
 
 ### Aviso Legal
 > ⚖️ **Este projeto possui fins educacionais e demonstrativos.**  
